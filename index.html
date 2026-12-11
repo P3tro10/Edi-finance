@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Edi Finance">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Edi Finance</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1c2532;--muted:#aab4c3;--green:#62d6a0;--red:#ff8888;--line:#394453}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}.brand{font-size:24px;font-weight:850;letter-spacing:1px}.muted,small{color:var(--muted)}.panel{background:var(--panel);border-radius:17px;padding:16px;margin:12px 0}.summary{background:linear-gradient(135deg,#1d332d,#1c2532)}.big{font-size:30px;font-weight:800;margin:8px 0}.green{color:var(--green)}.red{color:var(--red)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.tabs button{padding:11px 4px;font-size:13px}.tabs button.active,button.primary{background:#5277bd;color:white}button,input,select{font:inherit;border:0;border-radius:11px;padding:13px;background:#303b4c;color:white;width:100%}button{cursor:pointer;background:#303b4c;font-weight:650}button.danger{width:auto;padding:7px 10px;color:#ffaaaa;background:#482d35}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row .grow{flex:1;min-width:0}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}.field{margin:10px 0}.bar{height:9px;background:var(--line);border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green)}.tx{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.amount{font-weight:750;white-space:nowrap}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.pill{font-size:12px;color:#a8c9ff}.empty{padding:18px;text-align:center;color:var(--muted)}h2{font-size:18px;margin:6px 0 12px}.actions{display:flex;gap:8px}.actions button{flex:1}.foot{text-align:center;color:#718096;font-size:11px;padding:18px 0}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="brand">EDI FINANCE</div><small>Osobni financijski dnevnik</small></div><div class="pill">EUR · PRIVATNO</div></header>
+<div class="field"><label for="month">Odabrani mjesec</label><input id="month" type="month"></div>
+<section class="panel summary">
+ <small>STANJE ZA ODABRANI MJESEC</small><div class="big" id="balance">0,00 €</div>
+ <div class="grid"><div><small>Prihodi</small><h2 class="green" id="incomeTotal">0,00 €</h2></div><div><small>Rashodi</small><h2 class="red" id="expenseTotal">0,00 €</h2></div></div>
+ <div class="row"><small>Budžet rashoda</small><strong id="budgetLabel">1.500,00 €</strong></div>
+ <div class="bar" style="margin-top:8px"><i id="budgetBar" style="width:0%"></i></div><small id="budgetPercent">0% budžeta iskorišteno</small>
+</section>
+<div class="grid">
+ <section class="panel"><small>Broj prihoda</small><div class="big" id="incomeCount">0</div></section>
+ <section class="panel"><small>Broj rashoda</small><div class="big" id="expenseCount">0</div></section>
+</div>
+<nav class="tabs">
+ <button class="active" data-tab="home">Pregled</button><button data-tab="add">Unos</button><button data-tab="history">Povijest</button><button data-tab="settings">Budžet</button>
+</nav>
+<section id="home"><h2>Nedavne aktivnosti</h2><div class="panel" id="recent"></div></section>
+<section id="add" class="hidden">
+ <h2>Novi unos</h2><div class="panel">
+ <div class="actions"><button id="incomeType">Prihod</button><button id="expenseType" class="primary">Rashod</button></div>
+ <div class="field"><label for="amount">Iznos (€)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+ <div class="field"><label for="category">Kategorija</label><select id="category"></select></div>
+ <div class="field"><label for="description">Opis (nije obavezno)</label><input id="description" placeholder="Npr. Gorivo INA"></div>
+ <div class="field"><label for="date">Datum</label><input id="date" type="date"></div>
+ <button class="primary" id="save">Spremi unos</button>
+ <p class="hint">Prihode i rashode unosiš ručno. Kredit je obična kategorija rashoda – nema automatskih terećenja.</p>
+ </div>
+</section>
+<section id="history" class="hidden"><h2>Povijest transakcija</h2><div class="field"><select id="filter"><option value="all">Svi unosi</option><option value="Prihod">Samo prihodi</option><option value="Rashod">Samo rashodi</option></select></div><div class="panel" id="historyList"></div></section>
+<section id="settings" class="hidden"><h2>Mjesečni budžet</h2><div class="panel"><label for="budget">Limit rashoda (€)</label><input id="budget" type="number" min="0" step="0.01" inputmode="decimal"><button class="primary" id="saveBudget" style="margin-top:12px">Spremi budžet</button><p class="hint">Budžet je mjesečni limit rashoda. Prihodi se ne oduzimaju od limita.</p></div>
+ <h2>Sigurnosna kopija</h2><div class="panel"><p class="hint">Podaci se čuvaju lokalno na ovom uređaju i u ovom pregledniku. Napravi povremeni izvoz kako ih ne bi izgubio.</p><div class="actions"><button id="export">Izvezi podatke</button><button id="importBtn">Uvezi podatke</button></div><input id="importFile" type="file" accept="application/json" class="hidden" style="margin-top:10px"><button id="clear" class="danger" style="margin-top:12px;width:100%">Obriši sve podatke</button></div>
+</section>
+<div class="foot">EDI FINANCE · Podaci ostaju na ovom uređaju</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const defaultData={budget:1500,transactions:[]};
+let data;try{data=JSON.parse(localStorage.getItem('ediFinanceData'))||defaultData}catch{data=defaultData}
+let type='Rashod';
+const incomeCats=['Plaća','Dodatni prihod','Ostalo'];
+const expenseCats=['Hrana','Gorivo','Auto','Režije','Kredit','Shopping','Izlasci','Zdravlje','Ostalo'];
+const money=n=>new Intl.NumberFormat('hr-HR',{style:'currency',currency:'EUR'}).format(n||0);
+const selectedMonth=()=> $('month').value;
+function persist(){localStorage.setItem('ediFinanceData',JSON.stringify(data));render()}
+function setType(t){type=t;$('incomeType').classList.toggle('primary',t==='Prihod');$('expenseType').classList.toggle('primary',t==='Rashod');$('category').innerHTML=(t==='Prihod'?incomeCats:expenseCats).map(c=>`<option>${c}</option>`).join('')}
+function rows(list){if(!list.length)return '<div class="empty">Nema evidentiranih unosa.</div>';return list.map(t=>`<div class="tx"><div class="grow"><strong>${escapeHtml(t.category)}</strong><br><small>${escapeHtml(t.description||t.type)} · ${t.date}</small></div><span class="amount ${t.type==='Prihod'?'green':'red'}">${t.type==='Prihod'?'+':'−'}${money(t.amount)}</span><button class="danger" data-delete="${t.id}" aria-label="Obriši unos">×</button></div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const m=selectedMonth(),items=data.transactions.filter(t=>t.date.slice(0,7)===m),ins=items.filter(t=>t.type==='Prihod'),outs=items.filter(t=>t.type==='Rashod');
+ const it=ins.reduce((s,t)=>s+t.amount,0),ot=outs.reduce((s,t)=>s+t.amount,0),b=Number(data.budget)||0,p=b?Math.min(100,ot/b*100):0;
+ $('balance').textContent=money(it-ot);$('balance').className='big '+(it-ot<0?'red':'green');
+ $('incomeTotal').textContent=money(it);$('expenseTotal').textContent=money(ot);$('incomeCount').textContent=ins.length;$('expenseCount').textContent=outs.length;
+ $('budgetLabel').textContent=money(b);$('budgetBar').style.width=p+'%';$('budgetBar').style.background=ot>b?'var(--red)':'var(--green)';$('budgetPercent').textContent=p.toFixed(1)+'% budžeta iskorišteno';
+ $('recent').innerHTML=rows(items.slice().sort((a,b)=>b.created-a.created).slice(0,5));
+ const f=$('filter').value;$('historyList').innerHTML=rows(items.filter(t=>f==='all'||t.type===f).slice().sort((a,b)=>b.created-a.created));
+ $('budget').value=data.budget;
+}
+function showTab(tab){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('incomeType').onclick=()=>setType('Prihod');$('expenseType').onclick=()=>setType('Rashod');
+$('save').onclick=()=>{const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0){alert('Unesi ispravan iznos.');return}const date=$('date').value;if(!date){alert('Odaberi datum.');return}data.transactions.push({id:Date.now()+Math.random(),type,amount,category:$('category').value,description:$('description').value.trim(),date,created:Date.now()});$('amount').value='';$('description').value='';$('month').value=date.slice(0,7);persist();showTab('home')};
+$('saveBudget').onclick=()=>{const n=Number($('budget').value);if(!Number.isFinite(n)||n<0){alert('Unesi ispravan budžet.');return}data.budget=n;persist();alert('Budžet je spremljen.')};
+$('month').onchange=render;$('filter').onchange=render;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('Obrisati ovaj unos?')){data.transactions=data.transactions.filter(t=>String(t.id)!==b.dataset.delete);persist()}});
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='edi-finance-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.transactions)||typeof obj.budget!=='number')throw Error();data=obj;persist();alert('Podaci su uvezeni.')}catch{alert('Datoteka nije valjana.')}};
+$('clear').onclick=()=>{if(confirm('Sigurno želiš trajno obrisati sve prihode i rashode?')){data={budget:Number(data.budget)||1500,transactions:[]};persist()}};
+const now=new Date();$('month').value=now.toISOString().slice(0,7);$('date').value=now.toISOString().slice(0,10);$('budget').value=data.budget;setType('Rashod');render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
